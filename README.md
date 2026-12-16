@@ -1,5 +1,7 @@
 # HUZZAH! Tournament of Champions
 
+The site also hosts **SQUIRE** at `/squire/` and **KREWE** (SQUIRE's rules with a Mardi Gras theme) at `/krewe/`. All three games support online rooms and solo play against bots.
+
 A poker-inspired card game of timing and hand management for 2–6 players, playable online with friends (or solo against bots) in any browser, on phone or desktop.
 
 ## Playing with friends
@@ -22,7 +24,10 @@ If someone's connection drops, they reopen the page and rejoin their seat automa
 | `public/engine.js` | The game rules (deal, events, nobles, objectives, scoring, bots). Shared by server and browser. |
 | `public/index.html` | The game page: home, lobby and table. |
 | `public/assets.js` | Card, noble and objective artwork. |
+| `public/squire/` | SQUIRE: page and engine. |
+| `public/krewe/` | KREWE: page (with its own art and a guided first day) and engine. |
 | `test/multi.test.js` | End-to-end test: host + 2 friends + a bot play a full tournament, with a reconnect. |
+| `test/squire.test.js`, `test/krewe.test.js` | The same end-to-end test for SQUIRE and KREWE rooms. |
 
 Run locally: `npm start`, then open http://localhost:3000 in a few browser tabs. Run the test: `npm test`.
 

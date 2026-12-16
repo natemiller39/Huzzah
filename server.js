@@ -1,14 +1,15 @@
-// HUZZAH! online server: serves the game pages (HUZZAH! at /, SQUIRE at /squire/) and runs game rooms over WebSocket.
+// HUZZAH! online server: serves the game pages (HUZZAH! at /, SQUIRE at /squire/, KREWE at /krewe/) and runs game rooms over WebSocket.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const { WebSocketServer } = require('./miniws.js');
-const ENGINES = { huzzah: require('./public/engine.js'), squire: require('./public/squire/engine.js') };
+const ENGINES = { huzzah: require('./public/engine.js'), squire: require('./public/squire/engine.js'), krewe: require('./public/krewe/engine.js') };
+const TITLES = { huzzah: 'HUZZAH!', squire: 'SQUIRE', krewe: 'KREWE' };
 const HZ = ENGINES.huzzah;
 const E = room => ENGINES[room.game] || HZ; // each room runs its own game's rules
-const gameOf = m => (m.game === 'squire' ? 'squire' : 'huzzah');
+const gameOf = m => (m.game === 'squire' || m.game === 'krewe' ? m.game : 'huzzah');
 
 const PORT = process.env.PORT || 3000;
 const PUB = path.join(__dirname, 'public');
@@ -29,7 +30,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/healthz') { res.writeHead(200); return res.end('ok'); }
   let rel = decodeURIComponent(url.pathname);
-  if (rel === '/squire') { res.writeHead(301, { Location: '/squire/' + url.search }); return res.end(); }
+  if (rel === '/squire' || rel === '/krewe') { res.writeHead(301, { Location: rel + '/' + url.search }); return res.end(); }
   if (rel === '/' || rel === '') rel = '/index.html';
   else if (rel.endsWith('/')) rel += 'index.html';
   const f = getFile(rel);
@@ -144,7 +145,7 @@ wss.on('connection', ws => {
       case 'join': {
         const r = rooms.get(String(m.code || '').toUpperCase().trim());
         if (!r) return err('No game with that code. Check the code with your host.');
-        if (r.game !== gameOf(m)) return err(r.game === 'squire' ? 'That code is for a SQUIRE game. Open SQUIRE to join it.' : 'That code is for a HUZZAH! game. Open HUZZAH! to join it.');
+        if (r.game !== gameOf(m)) return err(`That code is for a ${TITLES[r.game]} game. Open ${TITLES[r.game]} to join it.`);
         if (r.g) return err('That game has already started.');
         if (r.seats.length >= r.size) return err('That table is full.');
         const s = addSeat(r, clean(m.name, 'Player'));

@@ -10,7 +10,7 @@ const HP0=[0,2,4,8,12,10,10,14,16,18];
 const NOB=[
 {id:'j-arch',name:'The Jester',ev:0,kind:'lowpair',h:[3,0,2,1,4],txt:'Lowest pair'},
 {id:'c-sf',name:'The Countess',ev:1,kind:'gap',h:[2,1,4,3,0],txt:'Biggest gap between your 2 cards'},
-{id:'d-sf',name:'The Duke',ev:1,kind:'sum10',h:[2,0,3,4,1],txt:'Two number cards adding to 10 (highest card wins)'},
+{id:'d-sf',name:'The Duke',ev:1,kind:'sum10',h:[2,0,3,4,1],txt:'Two number cards closest to 12 without going over'},
 {id:'p-sf',name:'The Princess',ev:1,kind:'str3',h:[4,1,2,0,3],txt:'Best 3-card straight (use 1 or 2 pocket cards)'},
 {id:'b-jo',name:'The Baron',ev:2,kind:'suit',suit:0,h:[0,2,1,4,3],txt:'Highest Spade'},
 {id:'p-jo',name:'The Princess',ev:2,kind:'consec',h:[1,2,0,3,4],txt:'Highest consecutive pair'},
@@ -79,7 +79,7 @@ const tk=tie;
 function nq(nb,pk,cm){const a=pk[0],b=pk[1],two=pk.length==2;
  if(nb.kind=='lowpair')return two&&a.r==b.r?{k:[-a.r],c:pk}:null;
  if(nb.kind=='gap')return two?{k:[Math.abs(a.r-b.r)],c:pk}:null;
- if(nb.kind=='sum10')return two&&a.r<=10&&b.r<=10&&a.r+b.r==10?{k:[Math.max(a.r,b.r)],c:pk}:null;
+ if(nb.kind=='sum10')return two&&a.r<=10&&b.r<=10&&a.r+b.r<=12?{k:[a.r+b.r,Math.max(a.r,b.r)],c:pk}:null;
  if(nb.kind=='consec')return two&&Math.abs(a.r-b.r)==1?{k:[Math.max(a.r,b.r)],c:pk}:null;
  if(nb.kind=='lowdia'){const d=pk.filter(c=>c.s==2).sort((x,y)=>x.r-y.r);return d.length?{k:[-d[0].r],c:[d[0]]}:null}
  if(nb.kind=='suit'){const d=pk.filter(c=>c.s==nb.suit).sort((x,y)=>y.r-x.r);return d.length?{k:[d[0].r],c:[d[0]]}:null}
