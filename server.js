@@ -12,6 +12,8 @@ const E = room => ENGINES[room.game] || HZ; // each room runs its own game's rul
 const gameOf = m => (m.game === 'squire' || m.game === 'krewe' ? m.game : 'huzzah');
 
 const PORT = process.env.PORT || 3000;
+// HOME_GAME=krewe (or squire) makes that game the site's main page, for a site of its own
+const HOME_PAGE = { krewe: '/krewe/index.html', squire: '/squire/index.html' }[process.env.HOME_GAME] || '/index.html';
 const PUB = path.join(__dirname, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon' };
 
@@ -31,7 +33,7 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/healthz') { res.writeHead(200); return res.end('ok'); }
   let rel = decodeURIComponent(url.pathname);
   if (rel === '/squire' || rel === '/krewe') { res.writeHead(301, { Location: rel + '/' + url.search }); return res.end(); }
-  if (rel === '/' || rel === '') rel = '/index.html';
+  if (rel === '/' || rel === '') rel = HOME_PAGE;
   else if (rel.endsWith('/')) rel += 'index.html';
   const f = getFile(rel);
   if (!f) { res.writeHead(404); return res.end('Not found'); }
